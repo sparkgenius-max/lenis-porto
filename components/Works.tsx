@@ -2,10 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { PROJECTS } from '../constants';
 import type { Project } from '../types';
+import { useLenis } from './LenisScrollProvider';
+import { ArrowUpIcon } from './icons';
 
 const Works: React.FC = () => {
   const [isHovering, setIsHovering] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
   
   const mousePosition = useRef({ x: 0, y: 0 });
   const cursorPosition = useRef({ x: 0, y: 0 });
@@ -65,6 +68,15 @@ const Works: React.FC = () => {
     };
   }, []);
 
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      });
+    }
+  };
+
   return (
     <>
       <div
@@ -118,6 +130,18 @@ const Works: React.FC = () => {
                   </Link>
                 )
             })}
+          </div>
+
+          {/* Scroll to top button */}
+          <div className="mt-16 flex justify-center">
+            <button 
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-800 transition-colors group"
+              aria-label="Scroll to top"
+            >
+              <span>Back to top</span>
+              <ArrowUpIcon className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+            </button>
           </div>
         </div>
       </section>

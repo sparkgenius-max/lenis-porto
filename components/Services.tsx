@@ -1,8 +1,20 @@
 import React from 'react';
 import { SERVICES } from '../constants';
+import { ArrowUpIcon } from './icons';
+import { useLenis } from './LenisScrollProvider';
 
 const Services: React.FC = () => {
   const headerHeight = '6rem'; // Approximate height of the fixed header
+  const lenis = useLenis();
+
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      });
+    }
+  };
 
   return (
     <div className="bg-white">
@@ -48,6 +60,18 @@ const Services: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Scroll to top button */}
+        <div className="mt-16 flex justify-center">
+          <button 
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-800 transition-colors group"
+            aria-label="Scroll to top"
+          >
+            <span>Back to top</span>
+            <ArrowUpIcon className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+          </button>
         </div>
       </section>
     </div>

@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PROJECTS, NAV_LINKS } from '../constants';
 import type { Project } from '../types';
+import { ArrowUpIcon } from '../components/icons';
+import { useLenis } from '../components/LenisScrollProvider';
 
 interface WorkDetailProps {
   project?: Project;
@@ -24,6 +26,8 @@ const DetailSection: React.FC<{title: string; children: React.ReactNode}> = ({ t
 );
 
 const WorkDetailPage: React.FC<WorkDetailProps> = ({ project, allProjects = PROJECTS }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const lenis = useLenis();
   // If project is passed directly, use it; otherwise get from URL params
   const { projectId } = useParams<{projectId: string}>();
   const currentProject = project || allProjects.find(p => p.id === projectId);
@@ -46,6 +50,26 @@ const WorkDetailPage: React.FC<WorkDetailProps> = ({ project, allProjects = PROJ
   
   const nextProject = allProjects[(currentProjectIndex + 1) % allProjects.length];
 
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      });
+    }
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    setIsMenuOpen(false); // Close mobile menu when a link is clicked
+    if (lenis) {
+      // Navigate to home page first, then scroll to the section
+      window.location.href = `/#${targetId}`;
+      // We can't scroll immediately because we're navigating to a different page
+      // The scroll will happen on the home page
+    }
+  };
+
   return (
     <div className="pt-24 pb-12 animate-fade-in bg-white">
         {/* Header/Navigation */}
@@ -59,17 +83,45 @@ const WorkDetailPage: React.FC<WorkDetailProps> = ({ project, allProjects = PROJ
             </Link>
             <nav className="hidden md:flex items-center space-x-8">
               {NAV_LINKS.map((link) => (
-                <a key={link} href={`/#${link.toLowerCase()}`} className="text-neutral-600 hover:text-black transition-colors">
+                <a 
+                  key={link} 
+                  href={`/#${link.toLowerCase()}`} 
+                  onClick={(e) => handleNavClick(e, link.toLowerCase())}
+                  className="text-neutral-600 hover:text-black transition-colors"
+                >
                   {link}
                 </a>
               ))}
             </nav>
-            <button className="md:hidden">
+            <button 
+              className="md:hidden"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
+            >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6H20M4 12H20M4 18H20"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
             </button>
           </div>
+          
+          {/* Mobile Menu */}
+          {isMenuOpen && (
+            <div className="md:hidden bg-[#FAFAFA] py-4 px-6 absolute top-full left-0 right-0 shadow-lg">
+              <nav className="flex flex-col space-y-4">
+                {NAV_LINKS.map((link) => (
+                  <a 
+                    key={link} 
+                    href={`/#${link.toLowerCase()}`} 
+                    onClick={(e) => handleNavClick(e, link.toLowerCase())}
+                    className="text-neutral-600 hover:text-black transition-colors py-2"
+                  >
+                    {link}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
         </header>
 
         {/* Project Header */}
@@ -151,6 +203,18 @@ const WorkDetailPage: React.FC<WorkDetailProps> = ({ project, allProjects = PROJ
                 </div>
             </Link>
         </section>
+
+        {/* Scroll to top button */}
+        <div className="container mx-auto px-6 mt-16 flex justify-center">
+          <button 
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-800 transition-colors group"
+            aria-label="Scroll to top"
+          >
+            <span>Back to top</span>
+            <ArrowUpIcon className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+          </button>
+        </div>
     </div>
   );
 };

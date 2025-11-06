@@ -21,3 +21,57 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Lenis smooth scroll styles */
+html.lenis {
+  height: auto;
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+.lenis-html {
+  height: auto;
+  overflow: visible;
+}
+
+/* Prevent scroll snapping conflicts */
+.lenis-html {
+  scroll-snap-type: none !important;
+}
+
+/* Ensure the body can scroll */
+body {
+  overflow: visible;
+}
+
+/* Scroll button animation */
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.scroll-button-animation {
+  animation: bounce 2s infinite;
+}

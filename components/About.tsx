@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { EXPERIENCES } from '../constants';
 import type { Experience } from '../types';
 import { ArrowRightIcon, PlusIcon, MinusIcon } from './icons';
+import { useLenis } from './LenisScrollProvider';
 
 const ExperienceItem: React.FC<{ item: Experience }> = ({ item }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -35,6 +36,30 @@ const ExperienceItem: React.FC<{ item: Experience }> = ({ item }) => {
 };
 
 const About: React.FC = () => {
+  const lenis = useLenis();
+
+  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (lenis) {
+      // Scroll to the contact section
+      const contactSection = document.getElementById('contact');
+      if (contactSection) {
+        lenis.scrollTo(contactSection, {
+          offset: -100,
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      } else {
+        // Fallback if element not found
+        lenis.scrollTo('#contact', {
+          offset: -100,
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      }
+    }
+  };
+
   return (
     <div className="bg-white">
       <section id="about" className="container mx-auto px-6 py-24">
@@ -48,7 +73,11 @@ const About: React.FC = () => {
                   <p className="text-lg text-neutral-600 mb-8 leading-relaxed">
                       I specialize in turning complex problems into seamless designs, from research to high-fidelity prototypes. Passionate about usability and design systems, I collaborate with teams to build products that are both beautiful and functional.
                   </p>
-                  <a href="#" className="inline-flex items-center gap-2 group font-semibold">
+                  <a 
+                    href="#contact" 
+                    onClick={handleContactClick}
+                    className="inline-flex items-center gap-2 group font-semibold"
+                  >
                     Contact me
                     <ArrowRightIcon className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </a>

@@ -1,7 +1,50 @@
 import React from 'react';
 import { ArrowDownIcon } from './icons';
+import { useLenis } from './LenisScrollProvider';
 
 const Hero: React.FC = () => {
+  const lenis = useLenis();
+
+  const handleScrollToAbout = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (lenis) {
+      const aboutSection = document.getElementById('about');
+      if (aboutSection) {
+        lenis.scrollTo(aboutSection, {
+          offset: -100,
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      } else {
+        // Fallback if element not found
+        lenis.scrollTo('#about', {
+          offset: -100,
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      }
+    }
+  };
+
+  const handleScrollToWorks = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (lenis) {
+      const worksSection = document.getElementById('works');
+      if (worksSection) {
+        lenis.scrollTo(worksSection, {
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      } else {
+        // Fallback if element not found
+        lenis.scrollTo('#works', {
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      }
+    }
+  };
+
   return (
     <section className="container mx-auto px-6 h-screen grid grid-cols-1 lg:grid-cols-[65fr_35fr] lg:grid-rows-2 items-stretch lg:gap-x-[clamp(6rem,10vw,12.5rem)] gap-y-12 pt-32 pb-12 lg:pt-24">
       {/* 
@@ -22,7 +65,11 @@ const Hero: React.FC = () => {
           <p className="text-base text-neutral-500 max-w-md mb-8">
             I craft visually stunning and highly functional designs that elevate brands and create meaningful digital experiences. Let's build something exceptional together.
           </p>
-          <a href="#about" className="inline-flex items-center gap-2 group font-medium text-base underline decoration-neutral-400 underline-offset-4 hover:decoration-neutral-800 transition-colors">
+          <a 
+            href="#about" 
+            onClick={handleScrollToAbout}
+            className="inline-flex items-center gap-2 group font-medium text-base underline decoration-neutral-400 underline-offset-4 hover:decoration-neutral-800 transition-colors"
+          >
             About me
             <ArrowDownIcon className="w-4 h-4 transition-transform group-hover:translate-y-1" />
           </a>
@@ -41,9 +88,14 @@ const Hero: React.FC = () => {
 
       {/* Scroll Hint (Bottom Right on LG, hidden on mobile) */}
       <div className="hidden lg:flex lg:col-start-2 lg:row-start-2 items-end justify-end">
-        <a href="#works" aria-label="Scroll to see more" className="inline-flex items-center gap-2 text-sm text-neutral-500 group">
+        <a 
+          href="#works" 
+          onClick={handleScrollToWorks}
+          aria-label="Scroll to see more" 
+          className="inline-flex items-center gap-2 text-sm text-neutral-500 group"
+        >
           <span>Scroll to see more</span>
-          <ArrowDownIcon className="w-4 h-4 transition-transform group-hover:translate-y-1" />
+          <ArrowDownIcon className="w-4 h-4 transition-transform group-hover:translate-y-1 scroll-button-animation" />
         </a>
       </div>
 

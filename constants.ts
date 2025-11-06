@@ -1,7 +1,7 @@
 
 import { Project, Service, Experience, Testimonial } from './types';
 
-export const NAV_LINKS = ['Works', 'Services', 'About', 'Reviews'];
+export const NAV_LINKS = ['Works', 'Services', 'About', 'Reviews', 'Contact'];
 
 export const PROJECTS: Project[] = [
   {

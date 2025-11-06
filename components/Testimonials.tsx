@@ -1,10 +1,12 @@
-
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { TESTIMONIALS } from '../constants';
+import { ArrowUpIcon } from './icons';
+import { useLenis } from './LenisScrollProvider';
 
 const Testimonials: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
+  const lenis = useLenis();
   // FIX: Changed NodeJS.Timeout to number, which is the correct type for setInterval in the browser.
   const slideIntervalRef = useRef<number | null>(null);
 
@@ -26,6 +28,15 @@ const Testimonials: React.FC = () => {
     setIsTransitioning(true);
     setCurrentIndex(index);
     resetInterval();
+  };
+
+  const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+      });
+    }
   };
 
   // Effect to handle the "jump" back to the start for the infinite loop
@@ -110,6 +121,18 @@ const Testimonials: React.FC = () => {
                         aria-label={`Go to slide ${index + 1}`}
                     ></button>
                 ))}
+            </div>
+
+            {/* Scroll to top button */}
+            <div className="mt-16 flex justify-center">
+              <button 
+                onClick={scrollToTop}
+                className="inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-800 transition-colors group"
+                aria-label="Scroll to top"
+              >
+                <span>Back to top</span>
+                <ArrowUpIcon className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+              </button>
             </div>
           </div>
 

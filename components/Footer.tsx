@@ -1,7 +1,38 @@
 import React from 'react';
 import { ArrowRightIcon } from './icons';
+import { useLenis } from './LenisScrollProvider';
 
 const Footer: React.FC = () => {
+  const lenis = useLenis();
+
+  const handleScrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (lenis) {
+      const contactSection = document.getElementById('contact');
+      if (contactSection) {
+        lenis.scrollTo(contactSection, {
+          offset: -100,
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      }
+    }
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    if (lenis) {
+      const targetElement = document.getElementById(targetId);
+      if (targetElement) {
+        lenis.scrollTo(targetElement, {
+          offset: -100, // Adjust for header height
+          duration: 1.5,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        });
+      }
+    }
+  };
+
   return (
     <footer className="bg-black text-white py-24 overflow-hidden">
       <div className="container mx-auto px-6">
@@ -20,7 +51,11 @@ const Footer: React.FC = () => {
               Stay connected
             </text>
           </svg>
-          <a href="#" className="flex justify-end items-center gap-2 group text-xl">
+          <a 
+            href="#contact" 
+            onClick={handleScrollToContact}
+            className="flex justify-end items-center gap-2 group text-xl"
+          >
             Get in touch
             <ArrowRightIcon className="w-6 h-6 transition-transform group-hover:translate-x-1" />
           </a>
@@ -37,10 +72,11 @@ const Footer: React.FC = () => {
           </div>
           <div className="md:text-left">
             <ul className="space-y-3 text-neutral-400">
-              <li><a href="#works" className="hover:text-white transition-colors text-lg">Works</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors text-lg">Services</a></li>
-              <li><a href="#about" className="hover:text-white transition-colors text-lg">About</a></li>
-              <li><a href="#reviews" className="hover:text-white transition-colors text-lg">Review</a></li>
+              <li><a href="#works" onClick={(e) => handleNavClick(e, 'works')} className="hover:text-white transition-colors text-lg">Works</a></li>
+              <li><a href="#services" onClick={(e) => handleNavClick(e, 'services')} className="hover:text-white transition-colors text-lg">Services</a></li>
+              <li><a href="#about" onClick={(e) => handleNavClick(e, 'about')} className="hover:text-white transition-colors text-lg">About</a></li>
+              <li><a href="#reviews" onClick={(e) => handleNavClick(e, 'reviews')} className="hover:text-white transition-colors text-lg">Review</a></li>
+              <li><a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="hover:text-white transition-colors text-lg">Contact</a></li>
             </ul>
           </div>
         </div>
